@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EWPSY1 Lernapp – PH FHNW FS 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f14;
+    --surface: #16181f;
+    --surface2: #1e2028;
+    --border: #2a2d38;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --text: #e8eaf0;
+    --text-muted: #7c8099;
+    --text-dim: #4a4e63;
+    --radius: 12px;
+    --s1-color: #6c63ff;
+    --s2-color: #00d4aa;
+    --s3-color: #ff6b6b;
+    --s4-color: #ffd166;
+    --s5-color: #ff9f43;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .app-logo span { color: var(--text-muted); font-weight: 400; }
+
+  /* ─── NAV TABS ─── */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 1rem 2rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tab {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── SESSION CARDS (HOME) ─── */
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .session-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .session-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .session-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .s1::before { background: var(--s1-color); }
+  .s2::before { background: var(--s2-color); }
+  .s3::before { background: var(--s3-color); }
+  .s4::before { background: var(--s4-color); }
+  .s5::before { background: var(--s5-color); }
+  .session-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .session-card .session-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .session-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    line-height: 1.3;
+  }
+  .session-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .session-card .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 0.75rem;
+  }
+  .pill {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ─── DEFINITIONS ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .filter-btn {
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .def-search {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    margin-bottom: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .def-search:focus { border-color: var(--accent); }
+
+  .def-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid var(--accent);
+    transition: opacity 0.2s;
+  }
+  .def-card.hidden { display: none; }
+  .def-card .def-term {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 0.4rem;
+  }
+  .def-card .def-text {
+    font-size: 0.87rem;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .def-card .def-session {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── KARTEIKARTEN ─── */
+  .flashcard-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .fc-filter {
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .fc-filter.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .flashcard-arena {
+    perspective: 1000px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .flashcard-wrap {
+    width: 100%;
+    max-width: 600px;
+    height: 280px;
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+  }
+  .flashcard {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    text-align: center;
+    transition: transform 0.5s ease;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 1px solid var(--border);
+  }
+  .flashcard-front {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    transform: rotateY(0deg);
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, #1a1f3a, #12162a);
+    transform: rotateY(180deg);
+    border-color: var(--accent);
+  }
+  .flashcard-wrap.flipped .flashcard-front { transform: rotateY(-180deg); }
+  .flashcard-wrap.flipped .flashcard-back { transform: rotateY(0deg); }
+
+  .fc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+  }
+  .fc-front-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .fc-back-text {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .fc-hint {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-top: 1rem;
+  }
+  .fc-session-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .fc-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .fc-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fc-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .fc-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .fc-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .fc-shuffle-btn {
+    font-size: 0.8rem;
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .fc-shuffle-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ─── SINGLE CHOICE ─── */
+  .quiz-header-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .quiz-progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    min-width: 120px;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .quiz-score-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .question-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-bottom: 0.6rem;
+  }
+  .question-text {
+    font-size: 0.97rem;
+    line-height: 1.6;
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+  }
+
+  .answer-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .answer-option {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 0.87rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    line-height: 1.5;
+  }
+  .answer-option:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+  }
+  .answer-option.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); }
+  .answer-option.correct { border-color: var(--accent2) !important; background: rgba(0,212,170,0.12) !important; color: var(--accent2); }
+  .answer-option.wrong { border-color: var(--accent3) !important; background: rgba(255,107,107,0.12) !important; color: var(--accent3); }
+  .answer-option.disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-box.correct { background: rgba(0,212,170,0.1); border: 1px solid var(--accent2); color: var(--accent2); }
+  .feedback-box.wrong { background: rgba(255,107,107,0.1); border: 1px solid var(--accent3); color: #ff9999; }
+
+  .quiz-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-top: 0.5rem;
+  }
+  .quiz-btn:hover { opacity: 0.9; }
+  .quiz-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .quiz-result {
+    text-align: center;
+    padding: 3rem 2rem;
+    display: none;
+  }
+  .quiz-result h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-result .big-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin: 1rem 0;
+  }
+  .quiz-result p { color: var(--text-muted); margin-bottom: 1.5rem; }
+
+  /* ─── MATCHING GAME ─── */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .match-card {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.4;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+  }
+  .match-card:hover { border-color: var(--accent); }
+  .match-card.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); }
+  .match-card.matched { border-color: var(--accent2); background: rgba(0,212,170,0.1); color: var(--accent2); cursor: default; }
+  .match-card.wrong-flash { border-color: var(--accent3); background: rgba(255,107,107,0.15); }
+
+  .match-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  /* ─── LÜCKENTEXT ─── */
+  .gap-text {
+    font-size: 0.92rem;
+    line-height: 2.2;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .gap-input {
+    display: inline-block;
+    min-width: 120px;
+    border: none;
+    border-bottom: 2px solid var(--accent);
+    background: transparent;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 6px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .gap-input.correct-fill { border-color: var(--accent2); color: var(--accent2); }
+  .gap-input.wrong-fill { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ─── UTILS ─── */
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.9; color: #fff; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-s1 { background: rgba(108,99,255,0.15); color: var(--s1-color); }
+  .badge-s2 { background: rgba(0,212,170,0.15); color: var(--s2-color); }
+  .badge-s3 { background: rgba(255,107,107,0.15); color: var(--s3-color); }
+  .badge-s4 { background: rgba(255,209,102,0.15); color: var(--s4-color); }
+  .badge-s5 { background: rgba(255,159,67,0.15); color: var(--s5-color); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2rem 0;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .merke-box {
+    background: rgba(108,99,255,0.08);
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-size: 0.87rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .merke-box::before {
+    content: '⭐ MERKE ';
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 600px) {
+    .main { padding: 1.25rem 1rem; }
+    .match-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.8rem; }
+    .flashcard-wrap { height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-logo">EWPSY1<span> · Lernapp · FS 2026</span></div>
+  <div style="font-size:0.78rem;color:var(--text-dim)">PD Dr. Evelyn Bertin</div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('home')">🏠 Übersicht</button>
+  <button class="nav-tab" onclick="showSection('definitionen')">📖 Definitionen</button>
+  <button class="nav-tab" onclick="showSection('karteikarten')">🃏 Karteikarten</button>
+  <button class="nav-tab" onclick="showSection('singlechoice')">✅ Single Choice</button>
+  <button class="nav-tab" onclick="showSection('matching')">🔗 Matching</button>
+  <button class="nav-tab" onclick="showSection('lueckentext')">✍️ Lückentext</button>
+</nav>
+
+<main class="main">
+
+  <!-- ══════════════════════════════════════════════
+       HOME
+  ══════════════════════════════════════════════ -->
+  <div id="home" class="section active">
+    <div class="hero">
+      <h1>EWPSY1 Lernapp</h1>
+      <p>Sitzungen 1–5 · Single Choice Prüfungsvorbereitung · PH FHNW FS 2026</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">Sitzungen</div></div>
+      <div class="stat-card"><div class="stat-num">65+</div><div class="stat-label">Definitionen</div></div>
+      <div class="stat-card"><div class="stat-num">60+</div><div class="stat-label">Karteikarten</div></div>
+      <div class="stat-card"><div class="stat-num">40+</div><div class="stat-label">SC-Fragen</div></div>
+    </div>
+
+    <div class="session-grid">
+      <div class="session-card s1">
+        <div class="session-num">Sitzung 1</div>
+        <h3>Lehr-Lern-Beziehung & Entwicklungspsychologie</h3>
+        <p>Text 1 & 2: Pädagogisches Dreieck, Triadische Interaktion, Anlage–Umwelt–Individuum</p>
+        <div class="topic-pills">
+          <span class="pill">Lehr-Lern-Beziehung</span>
+          <span class="pill">Pädagogisches Dreieck</span>
+          <span class="pill">Plastizität</span>
+          <span class="pill">Multidimensional</span>
+        </div>
+      </div>
+      <div class="session-card s2">
+        <div class="session-num">Sitzung 2</div>
+        <h3>Systemtheorie & Soziale Entwicklung</h3>
+        <p>Text 3, 4 & 5: Systemisches Denken, Kooperation, Theory of Mind, Common Ground</p>
+        <div class="topic-pills">
+          <span class="pill">Pfadabhängigkeit</span>
+          <span class="pill">ToM</span>
+          <span class="pill">Joint Attention</span>
+          <span class="pill">Intersubjektivität</span>
+        </div>
+      </div>
+      <div class="session-card s3">
+        <div class="session-num">Sitzung 3</div>
+        <h3>Motivation & Bindung</h3>
+        <p>Text 6, 7 & 8: Motivationspsychologie, Zürcher Modell, Bindungstheorie</p>
+        <div class="topic-pills">
+          <span class="pill">Implizite Motive</span>
+          <span class="pill">IST-SOLL-Wert</span>
+          <span class="pill">Bindung</span>
+          <span class="pill">Internales Arbeitsmodell</span>
+        </div>
+      </div>
+      <div class="session-card s4">
+        <div class="session-num">Sitzung 4</div>
+        <h3>Autonomiemotivation, Emotionen & Selbstregulation</h3>
+        <p>Text 9, 10 & 11: Dominanz/Geltung/Kompetenz, Emotionstheorien, Exekutive Funktionen</p>
+        <div class="topic-pills">
+          <span class="pill">Mobbing</span>
+          <span class="pill">Grundemotionen</span>
+          <span class="pill">EF</span>
+          <span class="pill">Yerkes-Dodson</span>
+        </div>
+      </div>
+      <div class="session-card s5">
+        <div class="session-num">Sitzung 5</div>
+        <h3>Selbstkonzept, Leistung & Kompetenzgefühl</h3>
+        <p>Text 12 & 13: Selbstkonzept, Kausalattribution, BFLPE, Motivation</p>
+        <div class="topic-pills">
+          <span class="pill">Selbstwirksamkeit</span>
+          <span class="pill">Attribution</span>
+          <span class="pill">BFLPE</span>
+          <span class="pill">I/E-Modell</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="merke-box">
+      Tipp: Beginne mit den <strong>Definitionen</strong>, um alle Begriffe zu lernen. Dann übe mit <strong>Karteikarten</strong> das Abrufen. Teste dich mit <strong>Single Choice</strong> unter Prüfungsbedingungen!
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       DEFINITIONEN
+  ══════════════════════════════════════════════ -->
+  <div id="definitionen" class="section">
+    <div class="section-header">
+      <h2>📖 Definitionen</h2>
+    </div>
+    <input type="text" class="def-search" id="defSearch" placeholder="Begriff suchen..." oninput="filterDefs()">
+    <div class="filter-bar" id="defFilters">
+      <button class="filter-btn active" onclick="filterDefSession('all', this)">Alle</button>
+      <button class="filter-btn" onclick="filterDefSession('1', this)">Sitzung 1</button>
+      <button class="filter-btn" onclick="filterDefSession('2', this)">Sitzung 2</button>
+      <button class="filter-btn" onclick="filterDefSession('3', this)">Sitzung 3</button>
+      <button class="filter-btn" onclick="filterDefSession('4', this)">Sitzung 4</button>
+      <button class="filter-btn" onclick="filterDefSession('5', this)">Sitzung 5</button>
+    </div>
+    <div id="defContainer"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       KARTEIKARTEN
+  ══════════════════════════════════════════════ -->
+  <div id="karteikarten" class="section">
+    <div class="section-header">
+      <h2>🃏 Karteikarten</h2>
+    </div>
+    <div class="filter-bar" id="fcFilters">
+      <button class="fc-filter active" onclick="filterFC('all', this)">Alle</button>
+      <button class="fc-filter" onclick="filterFC('1', this)">Sitzung 1</button>
+      <button class="fc-filter" onclick="filterFC('2', this)">Sitzung 2</button>
+      <button class="fc-filter" onclick="filterFC('3', this)">Sitzung 3</button>
+      <button class="fc-filter" onclick="filterFC('4', this)">Sitzung 4</button>
+      <button class="fc-filter" onclick="filterFC('5', this)">Sitzung 5</button>
+    </div>
+    <div class="flashcard-arena">
+      <div class="flashcard-wrap" id="flashcardWrap" onclick="flipCard()">
+        <div class="flashcard flashcard-front" id="fcFront">
+          <div class="fc-session-badge" id="fcSessionBadge">S1</div>
+          <div class="fc-label">Begriff</div>
+          <div class="fc-front-text" id="fcFrontText">Lade Karten...</div>
+          <div class="fc-hint">Klicken zum Umdrehen</div>
+        </div>
+        <div class="flashcard flashcard-back" id="fcBack">
+          <div class="fc-label">Definition</div>
+          <div class="fc-back-text" id="fcBackText"></div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-btn" id="fcPrev" onclick="navigateFC(-1)">‹</button>
+        <div class="fc-counter" id="fcCounter">1 / 1</div>
+        <button class="fc-btn" id="fcNext" onclick="navigateFC(1)">›</button>
+      </div>
+      <button class="fc-shuffle-btn" onclick="shuffleFC()">🔀 Mischen</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SINGLE CHOICE
+  ══════════════════════════════════════════════ -->
+  <div id="singlechoice" class="section">
+    <div id="quizSetup">
+      <div class="section-header"><h2>✅ Single Choice Quiz</h2></div>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.9rem;">Wähle einen Themenbereich und teste dich wie in der Prüfung – jede Frage hat genau eine richtige Antwort.</p>
+      <div class="filter-bar">
+        <button class="filter-btn active" id="qFilterAll" onclick="setQuizFilter('all', this)">Alle Sitzungen</button>
+        <button class="filter-btn" onclick="setQuizFilter('1', this)">Sitzung 1</button>
+        <button class="filter-btn" onclick="setQuizFilter('2', this)">Sitzung 2</button>
+        <button class="filter-btn" onclick="setQuizFilter('3', this)">Sitzung 3</button>
+        <button class="filter-btn" onclick="setQuizFilter('4', this)">Sitzung 4</button>
+        <button class="filter-btn" onclick="setQuizFilter('5', this)">Sitzung 5</button>
+      </div>
+      <button class="btn btn-primary" style="margin-top:1rem" onclick="startQuiz()">Quiz starten →</button>
+    </div>
+
+    <div id="quizActive" style="display:none">
+      <div class="quiz-header-info">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qProgressFill"></div></div>
+        <div class="quiz-score-badge" id="qScoreBadge">0 / 0</div>
+        <button class="btn" onclick="endQuiz()">Beenden</button>
+      </div>
+      <div id="questionContainer"></div>
+      <button class="quiz-btn" id="qNextBtn" onclick="nextQuestion()" disabled>Weiter →</button>
+    </div>
+
+    <div class="quiz-result" id="quizResult">
+      <h2>Quiz abgeschlossen!</h2>
+      <span class="big-score" id="resultScore"></span>
+      <p id="resultMsg"></p>
+      <button class="btn btn-primary" onclick="restartQuiz()">Nochmal spielen</button>
+      <button class="btn" style="margin-left:0.5rem" onclick="endQuiz()">Zurück</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       MATCHING
+  ══════════════════════════════════════════════ -->
+  <div id="matching" class="section">
+    <div class="section-header"><h2>🔗 Matching</h2></div>
+    <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.88rem;">Verbinde Begriff und Definition. Klicke einen Begriff links und dann die passende Definition rechts.</p>
+    <div class="match-status" id="matchStatus">Wähle eine Karte...</div>
+    <div class="match-grid" id="matchGrid"></div>
+    <button class="btn btn-primary" onclick="newMatchRound()">Neue Runde 🔄</button>
+    <span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--text-muted);margin-left:1rem" id="matchScore"></span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LÜCKENTEXT
+  ══════════════════════════════════════════════ -->
+  <div id="lueckentext" class="section">
+    <div class="section-header"><h2>✍️ Lückentext</h2></div>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.88rem;">Fülle die Lücken mit den richtigen Begriffen. Drücke Enter oder klicke «Prüfen» um zu überprüfen.</p>
+    <div class="filter-bar" id="ltFilters">
+      <button class="filter-btn active" onclick="loadGapText(0, this)">Sitzung 1</button>
+      <button class="filter-btn" onclick="loadGapText(1, this)">Sitzung 2</button>
+      <button class="filter-btn" onclick="loadGapText(2, this)">Sitzung 3</button>
+      <button class="filter-btn" onclick="loadGapText(3, this)">Sitzung 4</button>
+      <button class="filter-btn" onclick="loadGapText(4, this)">Sitzung 5</button>
+    </div>
+    <div class="gap-text" id="gapTextContainer"></div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="checkGapText()">Prüfen ✓</button>
+      <button class="btn" onclick="resetGapText()">Zurücksetzen</button>
+      <button class="btn" onclick="showGapSolution()">Lösung anzeigen</button>
+    </div>
+    <div id="gapResult" style="margin-top:1rem;font-size:0.87rem;color:var(--text-muted)"></div>
+  </div>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════
+
+const DEFS = [
+  // SITZUNG 1
+  { session: '1', term: 'Lehr-Lern-Beziehung', def: 'Durch soziale Kooperationsbeziehungen verbundene Personen, zwischen denen ein Gefälle an kulturellem Wissen und sozialem Status besteht, interagieren mit dem Ziel, das Wissensgefälle auszugleichen.' },
+  { session: '1', term: 'Triadische Interaktion', def: 'Zwei Personen richten ihre Aufmerksamkeit auf denselben Inhalt oder Lerngegenstand. Durch das Koordinieren der Aufmerksamkeit gelingt es im kommunikativen Austausch, die jeweiligen Perspektiven anzugleichen.' },
+  { session: '1', term: 'Pädagogisches Dreieck', def: 'Das triadische Kommunikationssystem in der Schule: LP tritt mit SuS in Beziehung, um sich über den Lerngegenstand auszutauschen. Drei Seiten: LP ↔ SuS, LP ↔ Lernstoff, SuS ↔ Lernstoff.' },
+  { session: '1', term: 'Psychologie', def: 'Beschreibung, Erklärung, Vorhersage und Beeinflussung des Erlebens und Verhaltens von Menschen.' },
+  { session: '1', term: 'Entwicklungspsychologie', def: 'Die Entwicklungspsychologie untersucht, wie sich das Erleben und Verhalten von Kindern im Laufe ihrer Entwicklung verändert.' },
+  { session: '1', term: 'Entwicklung', def: 'Ein komplexer Prozess des Entstehens und Vergehens von Verhaltensweisen, Empfindungen und Eigenschaften eines Menschen.' },
+  { session: '1', term: 'Multikausal', def: 'Entwicklung ist nicht monokausal (Anlage oder Umwelt), sondern multikausal und systemisch – das Zusammenwirken mehrerer Faktoren erklärt Entwicklungsphänomene.' },
+  { session: '1', term: 'Plastizität', def: 'Entwicklung findet nicht nur im Kindesalter, sondern während des ganzen Lebens statt. «Use it or lose it!»: Häufig genutzte Strukturen werden ausgebaut, ungenutzte abgebaut.' },
+  { session: '1', term: 'Multidirektional', def: 'Entwicklung kann zu jedem Lebenszeitpunkt in alle Richtungen gehen (Zuwachs oder Verlust). In jeder Altersphase können sich Fähigkeiten entfalten oder verloren gehen.' },
+  { session: '1', term: 'Multidimensional', def: 'Das Kind entwickelt sich nicht als «Gesamtpacket», sondern jeder Aspekt kann sich anders entwickeln. Entwicklungsdimensionen verlaufen unabhängig voneinander.' },
+
+  // SITZUNG 2
+  { session: '2', term: 'System', def: 'Eine Menge von Elementen, die durch rekursive Beziehungen (Relationen) miteinander verbunden sind. Die Systemgrenze trennt ein System von seiner Umwelt ab. Dynamische Systeme verändern ihre Ordnungsstruktur über die Zeit.' },
+  { session: '2', term: 'Pfadabhängigkeit', def: 'Ein System ist sensibel für seine Geschichte, es «erinnert» seine früheren Zustände. Die bereits durchlaufenen Systemzustände beeinflussen die Wahrscheinlichkeit des Auftretens zukünftiger Systemzustände.' },
+  { session: '2', term: 'Kooperation', def: 'Das gemeinsame Handeln von mindestens zwei Akteuren mit dem Ziel, ein gemeinsames Vorhaben zu erreichen – wobei alle Beteiligten von der Zusammenarbeit profitieren (Tomasello, 2006).' },
+  { session: '2', term: 'Kultur und kulturelles Lernen', def: 'Kultur umfasst Verhaltensweisen, Wissen und Techniken, die innerhalb einer sozialen Gruppe geteilt und durch komplexe soziale Lernprozesse weitergegeben werden. Diese Prozesse werden als kulturelles Lernen bezeichnet.' },
+  { session: '2', term: 'Persönlichkeit', def: 'Die Gesamtheit aller individuellen Besonderheiten im Erleben und Verhalten (Asendorpf, 2007).' },
+  { session: '2', term: 'Entwicklungsnische', def: 'Ein theoretisches Modell, das beschreibt, wie die Umwelt die kindliche Entwicklung beeinflusst. Sie besteht aus: (1) physische/soziale Lebensbedingungen, (2) Erziehungspraktiken der Bezugspersonen, (3) elterliche Erziehungstheorien und -ziele.' },
+  { session: '2', term: 'Intersubjektivität', def: 'Fähigkeit und Motivation, sich mental mit anderen Gruppenmitgliedern zu verbinden. Sie setzt sowohl kognitive Voraussetzungen als auch die Bereitschaft voraus, individuelle Perspektiven in eine gemeinsame, geteilte Sichtweise zu integrieren.' },
+  { session: '2', term: 'Normatives Vertrauen', def: 'Die kindliche Erwartung, dass andere sich an gemeinsame Normen halten.' },
+  { session: '2', term: 'Normativer Druck', def: 'Den sozialen Einfluss, der Kinder dazu motiviert, selbst Normen zu befolgen, um zur Gemeinschaft zu gehören.' },
+  { session: '2', term: 'Gemeinsame Aufmerksamkeit (Joint Attention)', def: 'Die Fähigkeit, gemeinsam mit einer anderen Person die Aufmerksamkeit auf ein Objekt oder ein Ereignis zu richten. Dies geschieht durch Blickkontakte, Zeigegesten oder verbale Hinweise.' },
+  { session: '2', term: 'Dyade', def: 'Eine wechselseitige Interaktion zwischen zwei Personen, typischerweise zwischen einem Kind und einer Bezugsperson. Im Vordergrund stehen direkte soziale Signale wie Mimik, Stimme und Blickkontakt.' },
+  { session: '2', term: 'Triade', def: 'Erweitert die Dyade um einen dritten Fokus – ein gemeinsames Objekt oder Ereignis. Das Kind interagiert nicht mehr nur direkt mit der Bezugsperson, sondern richtet gemeinsam mit ihr die Aufmerksamkeit auf die Umwelt.' },
+  { session: '2', term: 'Perspektivenübernahme', def: 'Fähigkeit, die Welt aus dem Blickwinkel einer anderen Person zu betrachten und deren Gedanken, Gefühle sowie Motive nachzuvollziehen (Piaget & Inhelder, 1967).' },
+  { session: '2', term: 'Theory of Mind (ToM)', def: 'Die Fähigkeit, die mentalen Zustände anderer Menschen (z.B. Wünsche, Absichten, Überzeugungen, Wissen, Meinungen, Gefühle) nachvollziehen zu können. Kinder entwickeln die ToM im Alter zwischen 3–5 Jahren.' },
+  { session: '2', term: 'Metaperspektive', def: 'Eine übergeordnete Sichtweise, bei der über subjektive Perspektiven verschiedener Menschen nachgedacht werden kann. Erlaubt es dem Kind, sich von seinem eigenen Erleben zu lösen und abstrakt über die Welt nachzudenken.' },
+  { session: '2', term: 'Gemeinsame Intentionalität', def: 'Die Fähigkeit, eine Wir-Perspektive einzunehmen und Handlungsziele als «gemeinsame Absichten» zu repräsentieren (Tomasello, 2016).' },
+  { session: '2', term: 'Common Ground', def: 'Gemeinsam geteiltes Wissen, Annahmen und Überzeugungen zwischen Kommunikationspartnern, die für eine erfolgreiche Verständigung notwendig sind.' },
+  { session: '2', term: 'Moralische Entwicklung', def: 'Der Prozess, durch den Kinder ihre Fähigkeit zur Unterscheidung von richtig und falsch sowie zur Orientierung an ethischen Prinzipien und sozialen Normen ausbilden.' },
+  { session: '2', term: 'Zeitvergegenwärtigung', def: 'Die Fähigkeit eines Kindes, sich vergangene Ereignisse ins Gedächtnis zu rufen und zukünftige Handlungen zu planen.' },
+
+  // SITZUNG 3
+  { session: '3', term: 'Motivation (Bischof-Köhler)', def: 'Ausrichtung des Verhaltens in einer Weise, die geeignet ist: angenehme Zustände herbeizuführen oder zu erhalten, sowie unangenehme Zustände zu vermeiden oder zu beenden.' },
+  { session: '3', term: 'Motiv', def: 'Ein innerer Beweggrund für ein Verhalten – zum Beispiel ein Bedürfnis, ein Wunsch oder eine bestimmte Absicht.' },
+  { session: '3', term: 'Latente Motive', def: 'Motive, die eine Person hat, aber nicht unmittelbar zeigt oder auslebt.' },
+  { session: '3', term: 'Aktuelle (wirksame) Motivation', def: 'Motive, die eine Person gerade auslebt. Entsteht, wenn ein latentes Motiv auf eine passende Situation trifft.' },
+  { session: '3', term: 'Explizite Motive', def: 'Bewusste Motive, welche man klar benennen und darüber Auskunft geben kann. Kognitive Präferenzen, selbst zugeschriebene Motive, können erfragt werden (z.B. durch Fragebogen).' },
+  { session: '3', term: 'Implizite Motive', def: 'Unbewusste Motive, welche schwer in Worte zu fassen sind. Sie zeigen sich als gefühlsgeleitete Neigungen, in bestimmter Weise zu reagieren. Können nicht direkt erfragt werden.' },
+  { session: '3', term: 'IST-SOLL-Wert-Vergleich', def: 'Das Kind vergleicht, was es in der Umwelt vorfindet (IST-Wert) mit seinen aktuellen Bedürfnissen (SOLL-Wert). Bei erheblicher Abweichung wird ein Antrieb aktiviert (Appetenz oder Aversion).' },
+  { session: '3', term: 'Motivsystem', def: 'Gruppe ähnlicher innerer Antriebe, die alle auf ein bestimmtes Grundbedürfnis zurückgehen. Die drei Systeme sind: Sicherheit, Erregung und Autonomie.' },
+  { session: '3', term: 'Sozialer Erfolg', def: 'Ob es einem Kind gelingt, eigene Ziele zu verwirklichen und das Verhalten anderer in seinem Sinne zu beeinflussen – wobei entscheidend ist, wie viel Widerstand dabei überwunden werden muss. Besonders zentral im Autonomiesystem.' },
+  { session: '3', term: 'Bindung', def: 'Ein grundlegendes Bedürfnis jedes Kindes. Bezeichnet eine enge, emotional bedeutsame Beziehung zwischen zwei Personen. Fehlt eine solche Beziehung über längere Zeit, kann dies zu erheblichen Entwicklungsrückständen führen (Bowlby).' },
+  { session: '3', term: 'Internales Arbeitsmodell', def: 'Die im Verlauf der Entwicklung aufgebauten Bindungsrepräsentationen, welche Vorstellungen über sich selbst sowie darüber umfassen, wie Beziehungen funktionieren und was man von anderen erwarten kann.' },
+  { session: '3', term: 'Sicherer Hafen', def: 'Bezugsperson als Ort, zu dem das Kind bei Verunsicherung zurückkehrt. Stillt das Bedürfnis nach Nähe und Schutz. Aktiviert, wenn der IST-Wert Sicherheit unter den SOLL-Wert fällt.' },
+  { session: '3', term: 'Sichere Basis', def: 'Bezugsperson als Ausgangspunkt für Exploration der Umwelt. Ermöglicht neugieriges Erkunden. Aktiviert, wenn ausreichend Sicherheit vorhanden ist.' },
+
+  // SITZUNG 4
+  { session: '4', term: 'Macht-/Dominanzmotivation', def: 'Das Bedürfnis, sich in sozialen Situationen durchzusetzen und Einfluss auf andere auszuüben, indem man seinen eigenen Willen gegen Widerstand behauptet.' },
+  { session: '4', term: 'Geltungsmotivation', def: 'Das Streben nach sozialer Anerkennung und Sichtbarkeit, also danach, in der Gruppe wahrgenommen, beachtet und geschätzt zu werden.' },
+  { session: '4', term: 'Leistungs-/Kompetenzmotivation', def: 'Das Bestreben, eigene Fähigkeiten zu entwickeln, Herausforderungen selbstständig zu bewältigen und dabei einem inneren oder äusseren Leistungsstandard zu genügen.' },
+  { session: '4', term: 'Dominanzhierarchie', def: 'Rangordnung, bei der Aufmerksamkeit durch körperliche Stärke, Einschüchterung oder aggressive Durchsetzung erlangt wird. Soziale Dominanz wird über Furcht und Kontrolle hergestellt («gefürchtet sein»).' },
+  { session: '4', term: 'Geltungshierarchie', def: 'Rangordnung, bei der Aufmerksamkeit durch positive Bewertung und soziale Anerkennung entsteht. Einfluss basiert auf Bewunderung, nicht auf Angst («bewundert sein»).' },
+  { session: '4', term: 'Indirekte Aggression', def: 'Verhaltensweisen, bei denen anderen Menschen absichtlich geschadet wird, ohne sie direkt körperlich anzugreifen. Formen: verbale Aggression (beleidigen, nötigen) und Beziehungsaggression (ausgrenzen, Ruf schädigen).' },
+  { session: '4', term: 'Mobbing', def: 'Aggressives Verhalten mit drei Merkmalen (Olweus, 2006): 1) Verletzungsabsicht, 2) Wiederholung (Wochen bis Jahre), 3) Machtungleichgewicht zwischen Täter und Opfer.' },
+  { session: '4', term: 'Moralische Emotionen', def: 'Emotionale Reaktionen auf als richtig oder falsch bewertete Handlungen. Sie beruhen auf moralischen Werturteilen (gut vs. schlecht, gerecht vs. ungerecht) und entstehen häufig spontan, automatisch und ohne bewusste Reflexion.' },
+  { session: '4', term: 'Eigengruppe', def: 'Die Gruppe, zu der man sich dazugehörig empfindet, mit der man sich identifiziert.' },
+  { session: '4', term: 'Fremdgruppe', def: 'Die Gruppe, zu der man sich nicht zugehörig empfindet, mit der man sich nicht identifiziert.' },
+  { session: '4', term: 'Eigengruppen-Favorisierung', def: 'Besserbewertung der eigenen sozialen Gruppe, mehr Toleranz, Sympathie, Respekt ihren Mitgliedern gegenüber; weniger Schuldzuweisung.' },
+  { session: '4', term: 'Emotion', def: 'Ein komplexes Muster von Veränderungen und umfasst physiologische Erregung, Gefühle, kognitive Prozesse und Verhalten als Antwort auf eine Situation, die als persönlich bedeutsam wahrgenommen wird (Zimbardo & Gerrig, 2008).' },
+  { session: '4', term: 'Grundemotionen', def: 'Biologisch verankerte, früh auftretende emotionale Reaktionen mit typischen mimischen und physiologischen Merkmalen, die kulturübergreifend ähnlich beobachtbar sind. Häufig genannt: Freude, Angst, Wut, Ekel, Trauer, Überraschung.' },
+  { session: '4', term: 'Konstruktivistische Theorie der Emotionen', def: 'Emotionen entstehen nicht einfach ausgelöst, sondern als Ergebnis eines komplexen Zusammenspiels: Körperliche Reaktionen werden wahrgenommen und auf Grundlage von Wissen und Erfahrung als bestimmte Gefühle interpretiert (Barrett, 2011).' },
+  { session: '4', term: 'Erregung', def: 'Physiologische Aktivierung wie z.B. Herzklopfen, Speichelfluss, Schweiss, Körperhaare stellen sich auf, Veränderung der Hautdurchblutung, welche der Emotion die Intensität von schwach bis stark verleiht.' },
+  { session: '4', term: 'Valenz (Wertigkeit)', def: 'Verleiht den Emotionen eine positive oder negative Qualität: Es fühlt sich gut, angenehm an versus es fühlt sich schlecht, unangenehm an.' },
+  { session: '4', term: 'Selbstregulation', def: 'Das Bemühen, seine eigenen inneren Zustände (z.B. Gedanken, Emotionen) oder Verhaltensweisen zu verändern, um bestimmte Zielvorgaben zu erreichen oder sich an soziale und situative Anforderungen anzupassen.' },
+  { session: '4', term: 'Exekutive Kontrolle', def: 'Die Fähigkeit, aus der aktuellen Situation mit ihren Reizen, Emotionen, Bedürfnissen und Impulsen zurückzutreten, um bewusst zu denken, zu entscheiden und zu handeln. Umfasst Hemmung spontaner Reaktionen und flexible Anpassung.' },
+  { session: '4', term: 'Exekutive Funktionen (EF)', def: 'Eine Gruppe höherer kognitiver Kontrollprozesse, mit denen Menschen ihr Denken, Handeln und Verhalten zielgerichtet steuern, anpassen und überwachen können. Drei Kerndimensionen: Hemmung, Arbeitsgedächtnis, Kognitive Flexibilität.' },
+  { session: '4', term: 'Metakognition', def: 'Die Fähigkeit, sich mit den eigenen kognitiven Prozessen (Denken, Aufmerksamkeit, Gedächtnis, Lernen) auseinanderzusetzen, indem man über sie nachdenkt, sie überwacht, kontrolliert und steuert.' },
+  { session: '4', term: 'Soziale Dominanz', def: 'Das Bestreben, in Gruppen Einfluss zu gewinnen, sich durchzusetzen und eine überlegene Position innerhalb der Rangordnung einzunehmen.' },
+
+  // SITZUNG 5
+  { session: '5', term: 'Selbstkonzept', def: 'Ein mehrdimensionales, hierarchisch organisiertes, dynamisches System von selbstbezogenem Wissen, das sich aus Erfahrung speist und durch soziale Interaktion beeinflusst wird (Shavelson et al., 1976). «So bin ich.» – Kognitiv-beschreibend.' },
+  { session: '5', term: 'Selbstwert', def: 'Übergreifende Bewertung, die eine Person über sich selbst vornimmt. Er beschreibt, wie jemand seine eigenen Eigenschaften, Fähigkeiten und Verhaltensweisen einschätzt. «So finde ich mich.» – Emotional-bewertend.' },
+  { session: '5', term: 'Selbstwirksamkeit', def: 'Die Überzeugung, aufgrund eigener Fähigkeiten eine Handlung erfolgreich ausführen zu können, um ein bestimmtes Ziel zu erreichen (Bandura, 1997). «Ich kann das.» – Zukunftsorientiert, handlungsbezogen.' },
+  { session: '5', term: 'Selbstwertschutz', def: 'Den Selbstwert schützen, indem man negative Urteile über sich selbst abmildert, umdeutet oder verdrängt.' },
+  { session: '5', term: 'Selbstwerterhöhung', def: 'Tendenz, eigene Leistungen im besten Licht zu sehen, um das Selbstwertgefühl zu stärken.' },
+  { session: '5', term: 'Erlebendes Selbst', def: 'Der Teil des Selbst, der die momentanen Erfahrungen wie Gefühle, Wahrnehmungen und Gedanken im Hier und Jetzt verarbeitet.' },
+  { session: '5', term: 'Erinnerndes Selbst', def: 'Die Instanz, die vergangene Erfahrungen retrospektiv bewertet, selektiv speichert und daraus ein narratives Selbstkonzept konstruiert.' },
+  { session: '5', term: 'Situationsspezifischer Selbstwert', def: 'Selbstwert-Beurteilung in einem bestimmten Moment oder Kontext. Ist abhängig von aktuellen Erlebnissen und inneren Zuständen.' },
+  { session: '5', term: 'Globaler Selbstwert', def: 'Überdauerndes, generelles Selbstwertgefühl einer Person über längere Zeit und in verschiedenen Lebenslagen hinweg.' },
+  { session: '5', term: 'Kausalattribution', def: 'Der psychische Prozess, in dem Personen die Ursachen für ihre eigenen oder fremde Handlungen, Ereignisse oder Ergebnisse suchen und bestimmte Faktoren als verantwortlich ansehen (Weiner, 1986).' },
+  { session: '5', term: 'Kompetenzmotivation', def: 'Das psychologische Grundbedürfnis, sich als fähig und wirksam zu erleben, Aufgaben erfolgreich zu bewältigen und neue Fertigkeiten zu erwerben (Deci & Ryan, 2000).' },
+  { session: '5', term: 'Leistungsmotivation', def: 'Das Bestreben, eigene Fähigkeiten unter Beweis zu stellen, indem man sich an verbindlichen Massstäben misst und Erfolg oder Misserfolg an einem definierten Zielkriterium beurteilt.' },
+  { session: '5', term: 'Gütemassstab', def: 'Leistungsmotiviertes Verhalten ist auf einen Gütemassstab gerichtet. Ein individuell gesetztes Leistungsziel in Bezug auf andere, auf ein Kriterium oder auf sich selbst.' },
+  { session: '5', term: 'Bezugsnorm', def: 'Vergleichsstandards, welche man anwendet, wenn man ein Resultat als Leistung beurteilen will. Arten: individuelle Bezugsnorm, soziale Bezugsnorm, sachliche Bezugsnorm.' },
+  { session: '5', term: 'Bezugsgruppeneffekt (Big-Fish-Little-Pond-Effekt, BFLPE)', def: 'Der wahrgenommene eigene Fähigkeitsselbstwert wird im Vergleich zur Gruppe bewertet. Kinder fühlen sich bei gleicher objektiver Leistung in leistungsschwächeren Klassen oft kompetenter als in leistungsstarken Klassen (Marsh, 1987).' },
+  { session: '5', term: 'Basking-in-reflected-glory-Effekt', def: 'Das Selbstkonzept steigt, wenn man sich mit erfolgreichen oder beliebten Personen identifiziert und «an deren Glanz teilhat». Basiert auf dem Prinzip der «reflektierten Ehre» (Cialdini & Richardson, 1980).' },
+  { session: '5', term: 'Intrinsische Motivation', def: 'Ein Verhalten wird um seiner selbst willen ausgeführt, weil es als interessant, spannend oder erfüllend erlebt wird. Der Antrieb liegt in der Tätigkeit selbst.' },
+  { session: '5', term: 'Extrinsische Motivation', def: 'Ein Verhalten wird ausgeführt, um ein Ziel zu erreichen, das ausserhalb der Tätigkeit liegt – etwa eine Belohnung, ein Lob oder den Erwerb von Kompetenzen.' },
+  { session: '5', term: 'Leistungsemotion', def: 'Emotionen, die vor einem lern- oder leistungsthematischen Hintergrund erlebt werden. Ergebnisbezogen (prospektiv/retrospektiv) oder aktivitätsbezogen (während der Lernsituation).' },
+  { session: '5', term: 'Multiplikative Verknüpfung (reifes Konzept)', def: 'Anstrengung × Fähigkeit = Leistung. Nur wenn BEIDE hoch sind (++), kann es zu Spitzenleistungen kommen. Beide Faktoren können sich als kompensatorische Ursachefaktoren gegenseitig ausgleichen (Heckhausen, 2018).' },
+  { session: '5', term: 'Erwartung × Wert = Leistungsmotivation (Atkinson)', def: 'Erwartung (subjektive Erfolgswahrscheinlichkeit) × Wert (subjektives Gefühl, wenn Leistung erbracht) = Leistungsmotivation. Beide Faktoren werden multipliziert. Wenn einer sehr gering ist, bleibt die Motivation gering.' },
+];
+
+// ── SINGLE CHOICE QUESTIONS ──────────────────────────────────
+const QUESTIONS = [
+  // S1
+  { session:'1', q:'Was beschreibt das «Pädagogische Dreieck»?', opts:['Die Beziehung zwischen Schüler, Eltern und Lehrperson','Das triadische Kommunikationssystem: LP ↔ SuS ↔ Lernstoff','Die drei Unterrichtsphasen: Einstieg, Erarbeitung, Sicherung','Die drei Lerntheorien: Behaviorismus, Kognitivismus, Konstruktivismus'], correct:1, explain:'Das pädagogische Dreieck beschreibt das triadische Kommunikationssystem zwischen Lehrperson, Schülerinnen/Schülern und dem Lerngegenstand.' },
+  { session:'1', q:'Welche Seite des pädagogischen Dreiecks kann die Lehrperson NICHT direkt beeinflussen?', opts:['LP ↔ Lernstoff','LP ↔ SuS','SuS ↔ Lernstoff','Alle drei Seiten gleichermassen'], correct:2, explain:'Die Beziehung SuS ↔ Lernstoff passiert in der Psyche der Schülerinnen und Schüler und ist nicht direkt durch die Lehrperson steuerbar.' },
+  { session:'1', q:'Was kennzeichnet «Plastizität» in der Entwicklungspsychologie?', opts:['Entwicklung endet mit dem Abschluss der Pubertät','Entwicklung findet nur im Kindesalter statt','Entwicklung findet während des ganzen Lebens statt («Use it or lose it!»)','Biologische Anlagen bestimmen die Entwicklung vollständig'], correct:2, explain:'Plastizität bedeutet, dass Entwicklung lebenslang stattfindet: häufig genutzte Strukturen werden ausgebaut, ungenutzte abgebaut.' },
+  { session:'1', q:'Ein Kind ist in Mathe stark, aber sehr schüchtern im Sprechen. Welcher Entwicklungsbegriff passt?', opts:['Multidirektional','Plastizität','Multidimensional','Multikausal'], correct:2, explain:'Multidimensional: Verschiedene Entwicklungsdimensionen verlaufen unabhängig voneinander. Das Kind kann in einer Dimension stärker, in einer anderen schwächer sein.' },
+  { session:'1', q:'Was beschreibt «Multidirektional» in der Entwicklungspsychologie?', opts:['Das Kind entwickelt sich in alle Lebensbereiche gleichzeitig','Entwicklung kann zu jedem Lebenszeitpunkt in alle Richtungen gehen (Zuwachs oder Verlust)','Die Entwicklung wird von vielen Ursachen gleichzeitig beeinflusst','Jedes Kind entwickelt sich in einem anderen Tempo'], correct:1, explain:'Multidirektional bedeutet: In jeder Altersphase können sich Fähigkeiten entfalten oder verloren gehen – Entwicklung ist keine einbahnige Strasse nach oben.' },
+  { session:'1', q:'Was ist eine «Triadische Interaktion»?', opts:['Eine Interaktion zwischen drei Lehrpersonen','Zwei Personen richten ihre Aufmerksamkeit auf denselben Inhalt und koordinieren ihre Perspektiven','Eine Gruppenarbeit mit drei Schüler:innen','Ein Gespräch über drei verschiedene Themen'], correct:1, explain:'Bei der triadischen Interaktion richten zwei Personen ihre Aufmerksamkeit auf denselben Lerngegenstand und gleichen ihre Perspektiven durch kommunikativen Austausch an.' },
+  { session:'1', q:'Warum scheiterte das «Trichtermodell» des Unterrichts?', opts:['Weil Lehrpersonen zu wenig Zeit hatten','Weil es die Funktionsweise der kindlichen Psyche ignorierte','Weil es zu viel von Schüler:innen verlangte','Weil es keine Hausaufgaben vorsah'], correct:1, explain:'Das Trichtermodell scheiterte, weil es annahm, Wissen könne in «leere Köpfe» eingefüllt werden, und dabei Vorwissen, Mechanismen der Wissensverarbeitung und individuelle Interessen ignorierte.' },
+  { session:'1', q:'Welche drei Ursachen bestimmen Entwicklung nach dem modernen Entwicklungsbegriff?', opts:['Schule, Familie, Peers','Anlage, Umwelt, Individuum','Genetik, Kultur, Zufall','Kognition, Emotion, Motivation'], correct:1, explain:'Der moderne Entwicklungsbegriff (Krettenauer, 2014) erklärt Entwicklung als Produkt des Zusammenwirkens von Anlage (Biologie), Umwelt (Kultur) und Individuum (Selbststeuerung).' },
+
+  // S2
+  { session:'2', q:'Was beschreibt «Pfadabhängigkeit» in der Systemtheorie?', opts:['Die Abhängigkeit eines Systems von seiner geografischen Lage','Ein System erinnert seine früheren Zustände – frühere Zustände beeinflussen zukünftige','Die Stabilität eines Systems gegenüber Veränderungen','Die Vorhersagbarkeit von Systemzuständen'], correct:1, explain:'Pfadabhängigkeit bedeutet: Ein System ist sensibel für seine Geschichte. Frühere Systemzustände erhöhen oder verringern die Wahrscheinlichkeit zukünftiger Zustände.' },
+  { session:'2', q:'Was ist die «Theory of Mind» (ToM)?', opts:['Eine Theorie über das menschliche Gehirn','Die Fähigkeit, mentale Zustände anderer Menschen (Wünsche, Überzeugungen, Gefühle) nachzuvollziehen','Die Fähigkeit, eigene Gedanken zu reflektieren','Ein Test zur Messung der Intelligenz'], correct:1, explain:'ToM bezeichnet die Fähigkeit, die mentalen Zustände anderer Menschen (Wünsche, Absichten, Überzeugungen, Wissen, Meinungen, Gefühle) nachvollziehen zu können. Entwickelt sich ab ca. 3–5 Jahren.' },
+  { session:'2', q:'Was testet die Sally-Anne-Aufgabe?', opts:['Räumliches Vorstellungsvermögen','Theory of Mind – Fähigkeit zur Perspektivenübernahme','Sprachverständnis','Gedächtnisleistung'], correct:1, explain:'Die Sally-Anne-Aufgabe (Baron-Cohen, 1985) testet, ob ein Kind verstehen kann, dass eine andere Person (Sally) eine falsche Überzeugung haben kann – also ToM besitzt.' },
+  { session:'2', q:'Was bedeutet «Common Ground»?', opts:['Ein gemeinsames Spielfeld für Kinder','Gemeinsam geteiltes Wissen, Annahmen und Überzeugungen zwischen Kommunikationspartnern','Ein Konzept aus der Klimaforschung','Die gemeinsame Sprache in einer Klasse'], correct:1, explain:'Common Ground bezeichnet das gemeinsam geteilte Wissen, die Annahmen und Überzeugungen, die für eine erfolgreiche Verständigung notwendig sind.' },
+  { session:'2', q:'Was ist «Intersubjektivität»?', opts:['Die Fähigkeit, subjektiv zu erleben','Fähigkeit und Motivation, sich mental mit anderen zu verbinden und individuelle Perspektiven in eine gemeinsame Sichtweise zu integrieren','Die Überzeugung, dass alle Menschen gleich sind','Das Verständnis für die eigene Subjektivität'], correct:1, explain:'Intersubjektivität ist die Fähigkeit und Motivation, sich mental mit anderen zu verbinden und individuelle Perspektiven in eine geteilte Sichtweise zu integrieren.' },
+  { session:'2', q:'Was ist «Scaffolding»?', opts:['Eine Unterrichtsmethode mit Gruppenarbeit','Kind erhält auf seinen Entwicklungsstand angepasste Hilfestellungen, um ein ohne Unterstützung unerreichbares Ziel zu erreichen','Eine Art der Leistungsbeurteilung','Die Strukturierung von Unterrichtsräumen'], correct:1, explain:'Scaffolding: Das Kind erhält angepasste Unterstützung, um ein Ziel zu erreichen, das ohne Hilfe unerreichbar wäre. Fading bezeichnet den schrittweisen Abbau dieser Hilfe.' },
+  { session:'2', q:'Ab welchem Alter entwickeln Kinder typischerweise die Theory of Mind?', opts:['Ab ca. 1 Jahr','Ab ca. 2–3 Jahren','Ab ca. 3–5 Jahren','Ab ca. 7–8 Jahren'], correct:2, explain:'Kinder entwickeln die Theory of Mind im Alter zwischen 3–5 Jahren, wie u.a. durch die Sally-Anne-Aufgabe gezeigt wurde.' },
+  { session:'2', q:'Welches ist KEIN System in Bronfenbrenners ökologischer Systemtheorie?', opts:['Mikrosystem','Kognisystem','Mesosystem','Chronosystem'], correct:1, explain:'Bronfenbrenner unterscheidet Mikro-, Meso-, Exo-, Makro- und Chronosystem. «Kognisystem» existiert in diesem Modell nicht.' },
+
+  // S3
+  { session:'3', q:'Was ist der Unterschied zwischen «latenten» und «aktuellen» Motiven?', opts:['Latente Motive sind bewusst, aktuelle unbewusst','Latente Motive werden nicht unmittelbar ausgeübt; aktuelle Motivation entsteht, wenn ein latentes Motiv auf eine passende Situation trifft','Latente Motive sind genetisch, aktuelle erworben','Es gibt keinen Unterschied, nur eine andere Bezeichnung'], correct:1, explain:'Latente Motive sind vorhanden, werden aber nicht aktiv ausgelebt. Aktuelle (wirksame) Motivation entsteht, wenn ein latentes Motiv auf eine passende Situation (Anreiz) trifft.' },
+  { session:'3', q:'Was sind «implizite Motive»?', opts:['Motive, die man anderen verschweigt','Unbewusste, gefühlsgeleitete Motive, die sich nicht direkt erfragen lassen','Motive, die nur in der Kindheit relevant sind','Motive, die durch Belohnung entstehen'], correct:1, explain:'Implizite Motive sind unbewusste Motive, die schwer in Worte zu fassen sind. Sie zeigen sich als gefühlsgeleitete Neigungen und können nicht direkt durch Fragebogen gemessen werden.' },
+  { session:'3', q:'Was beschreibt der «IST-SOLL-Wert-Vergleich» im Grundmodell der Motivation?', opts:['Den Vergleich zwischen eigener und fremder Leistung','Das Vergleichen des aktuellen Zustands (IST) mit dem Bedürfnis (SOLL) – bei erheblicher Abweichung wird ein Antrieb aktiviert','Die Bewertung von Schülerleistungen','Die Einschätzung des eigenen Lernfortschritts'], correct:1, explain:'Im Zürcher Modell vergleicht das Kind den IST-Wert (aktuelle Lage) mit dem SOLL-Wert (Bedürfnis). Weichen sie erheblich ab, wird Appetenz oder Aversion aktiviert.' },
+  { session:'3', q:'Welche der folgenden ist KEINE Coping-Strategie im Zürcher Modell?', opts:['Supplikation (hilfesuchend)','Aggression','Projektion','Revision (Situationsumdeutung)'], correct:2, explain:'Projektion ist ein Begriff aus der Psychoanalyse, nicht aus dem Zürcher Modell. Im Zürcher Modell gibt es: IST-Wert-verändernde Strategien (Supplikation, Aggression, Invention), Akkommodation (Revision, Akklimatisation) und palliatives Coping.' },
+  { session:'3', q:'Was ist der «sichere Hafen» in der Bindungstheorie?', opts:['Ein sicheres Klassenzimmer','Bezugsperson als Ort der Rückkehr bei Verunsicherung – stillt Bedürfnis nach Nähe und Schutz','Ein sicheres Lernumfeld ohne Bewertungsdruck','Die sichere Bindungsqualität'], correct:1, explain:'Sicherer Hafen: Die Bezugsperson fungiert als Ort, zu dem das Kind bei Verunsicherung zurückkehrt. Aktiviert wenn IST-Wert Sicherheit unter SOLL-Wert fällt.' },
+  { session:'3', q:'Was beinhaltet das «Internale Arbeitsmodell»?', opts:['Ein Modell der Hirnfunktionen','Bindungsrepräsentationen: Vorstellungen über sich selbst und darüber, wie Beziehungen funktionieren und was man von anderen erwarten kann','Die innere Arbeitsweise des präfrontalen Cortex','Ein pädagogisches Konzept zur Unterrichtsplanung'], correct:1, explain:'Das internale Arbeitsmodell (Inner Working Model) enthält Bindungsrepräsentationen: Vorstellungen über sich selbst, über Beziehungen und Erwartungen an andere.' },
+  { session:'3', q:'Welche der folgenden Aussagen über Bindung ist RICHTIG?', opts:['Sichere Bindung entsteht automatisch durch genetische Faktoren','Bindungsrepräsentationen sind statisch und unveränderlich ab der frühen Kindheit','Bindungsrepräsentationen können sich aufgrund von Erfahrungen über den Lebenslauf verändern','Bindung ist nur in der frühen Kindheit relevant'], correct:2, explain:'Bindungsrepräsentationen sind nicht statisch. Spätere tragende Beziehungen (z.B. zur Lehrperson) können frühe negative Erfahrungen ausgleichen.' },
+  { session:'3', q:'Was sind die drei Motivsysteme im Zürcher Modell?', opts:['Lernen, Spielen, Schlafen','Sicherheit, Erregung, Autonomie','Dominanz, Geltung, Kompetenz','Bindung, Exploration, Selbstwirksamkeit'], correct:1, explain:'Die drei Motivsysteme im Zürcher Modell sind: Sicherheit (Bindung/Schutz), Erregung (Neuheit/Aktivierung) und Autonomie (Macht/Geltung/Kompetenz).' },
+
+  // S4
+  { session:'4', q:'Was ist der Unterschied zwischen Dominanzhierarchie und Geltungshierarchie?', opts:['Es gibt keinen Unterschied','Dominanzhierarchie basiert auf Furcht/Kontrolle («gefürchtet sein»), Geltungshierarchie auf Bewunderung («bewundert sein»)','Dominanzhierarchie ist positiv, Geltungshierarchie negativ','Geltungshierarchie gibt es nur bei Erwachsenen'], correct:1, explain:'Dominanzhierarchie: Einfluss durch Einschüchterung/Angst. Geltungshierarchie: Einfluss durch Bewunderung/soziale Anerkennung.' },
+  { session:'4', q:'Welche DREI Merkmale definieren Mobbing nach Olweus?', opts:['Körperliche Gewalt, verbale Aggression, Ausgrenzung','Verletzungsabsicht, Wiederholung, Machtungleichgewicht','Häufigkeit, Schwere, Öffentlichkeit','Alter, Stärke, Absicht'], correct:1, explain:'Mobbing nach Olweus (2006): 1) Verletzungsabsicht, 2) Wiederholung (Wochen bis Jahre), 3) Machtungleichgewicht zwischen Täter und Opfer.' },
+  { session:'4', q:'Was beschreibt das Yerkes-Dodson-Gesetz?', opts:['Je mehr Aufregung, desto besser die Leistung','U-förmiger Zusammenhang: Optimale Leistung bei moderater Aktivierung; sehr geringe oder sehr hohe Aktivierung beeinträchtigen die Leistung','Lineare Beziehung zwischen Stress und Lernerfolg','Hohe Motivation führt immer zu hoher Leistung'], correct:1, explain:'Das Yerkes-Dodson-Gesetz (1908) beschreibt einen U-förmigen Zusammenhang: Optimale exekutive Kontrolle bei moderater Aktivierung. Zu wenig oder zu viel Aktivierung beeinträchtigt die Leistung.' },
+  { session:'4', q:'Was ist «Hemmung (Inhibition)» als Exekutive Funktion?', opts:['Die Fähigkeit, viele Informationen gleichzeitig zu speichern','Das Unterdrücken unerwünschter Handlungsimpulse und das Widerstehen starker Emotionen','Das flexible Wechseln zwischen Aufgaben','Die bewusste Steuerung des Lernprozesses'], correct:1, explain:'Hemmung (Inhibition) ist eine der drei zentralen EF: Sie ermöglicht es, Impulse zu unterdrücken, die im Konflikt mit dem Erreichen eines längerfristigen Zieles stehen.' },
+  { session:'4', q:'Was sind «heisse» Regulationsfähigkeiten (hot EF)?', opts:['Fähigkeiten zur Lösung kniffliger Rätsel','Regulationsfähigkeiten, die in emotional und motivational aufgeladenen Situationen mit körperlicher Erregung benötigt werden (z.B. Marshmallow-Test)','Die Fähigkeit, unter Zeitdruck zu arbeiten','Kognitiv herausfordernde Aufgaben meistern'], correct:1, explain:'Heisse Regulationsfähigkeiten (hot EF) kommen in emotional/motivational aufgeladenen Situationen zum Einsatz, in denen körperliche Erregung eine Rolle spielt.' },
+  { session:'4', q:'Welche Aussage über Aggression ist korrekt?', opts:['Aggression ist immer ein Zeichen einer Fehlentwicklung','Aggression ist ein natürliches, biologisch angelegtes Verhalten, das sich zeigt, wenn keine besseren Strategien verfügbar sind','Aggression entsteht ausschliesslich durch schlechte Erziehung','Physische Aggression nimmt im Schulalter zu'], correct:1, explain:'Aggression ist ein natürliches, biologisch angelegtes Verhalten. Physische Aggression nimmt ab ca. 5 Jahren markant ab, da kognitive und selbstregulatorische Fähigkeiten zunehmen.' },
+  { session:'4', q:'Was unterscheidet Wut von Angst gemäss der konstruktivistischen Emotionstheorie?', opts:['Wut hat eine höhere physiologische Erregung als Angst','Auf der körperlichen Ebene können sich Wut und Angst sehr ähnlich sein – der Unterschied entsteht durch Kontext und gespeichertes Erfahrungswissen','Angst entsteht immer durch externe Auslöser, Wut durch interne','Wut ist immer intensiver als Angst'], correct:1, explain:'Wut und Angst können sich auf körperlicher Ebene (Adrenalin, Herzfrequenz) sehr ähnlich sein. Ob wir sie als das eine oder andere erleben, hängt vom Kontext und unserem Erfahrungswissen ab (Barrett).' },
+  { session:'4', q:'Was beschreibt «Metakognition»?', opts:['Das Nachdenken über die Gedanken anderer','Die Fähigkeit, sich mit den eigenen kognitiven Prozessen auseinanderzusetzen – sie zu überwachen, kontrollieren und steuern','Die Fähigkeit, mehrere Aufgaben gleichzeitig zu erledigen','Das Wissen über Unterrichtsmethoden'], correct:1, explain:'Metakognition ist die Fähigkeit, sich mit eigenen kognitiven Prozessen (Denken, Aufmerksamkeit, Gedächtnis, Lernen) auseinanderzusetzen und sie zu überwachen und steuern.' },
+
+  // S5
+  { session:'5', q:'Was ist der Unterschied zwischen Selbstkonzept und Selbstwirksamkeit?', opts:['Sie sind identisch, nur unterschiedlich benannt','Selbstkonzept ist rückblickend-beschreibend («So bin ich»), Selbstwirksamkeit zukunftsorientiert-handlungsbezogen («Ich kann das»)','Selbstwirksamkeit ist stabiler als Selbstkonzept','Selbstkonzept wird durch Fremde gebildet, Selbstwirksamkeit durch eigene Erfahrungen'], correct:1, explain:'Selbstkonzept: rückblickend, beschreibend. Selbstwirksamkeit: zukunftsorientiert, handlungsbezogen. Beide unterscheiden sich auch in Zeitbezug, Stabilität und Funktion.' },
+  { session:'5', q:'Was ist der «Big-Fish-Little-Pond-Effekt» (BFLPE)?', opts:['Grosse Kinder dominieren kleine','In leistungsschwachen Klassen fühlen sich Kinder bei gleicher objektiver Leistung kompetenter als in leistungsstarken Klassen','Gute Schüler:innen helfen schlechteren','Intelligente Kinder langweilen sich in leistungsschwachen Klassen'], correct:1, explain:'BFLPE (Marsh, 1987): Kinder bewerten ihre eigenen Fähigkeiten im Vergleich zur Klasse. In leistungsschwacher Klasse → Selbstkonzept gestärkt. In leistungsstarker Klasse → Selbstkonzept kann sinken.' },
+  { session:'5', q:'Welcher Attributionsstil ist «günstig»?', opts:['Erfolg external/variabel (Glück), Misserfolg internal/stabil/unkontrollierbar (fehlende Begabung)','Erfolg internal/stabil/kontrollierbar (Fähigkeiten), Misserfolg variabel oder external (Pech, fehlende Vorbereitung)','Alles auf externe Faktoren zurückführen','Alles auf eigene Fähigkeiten zurückführen'], correct:1, explain:'Günstiger Attributionsstil: Erfolg → internal, stabil, kontrollierbar (eigene Fähigkeiten/Anstrengung). Misserfolg → variabel oder external. Stärkt Selbstwirksamkeit und Selbstwert.' },
+  { session:'5', q:'Was sind die drei Dimensionen der Kausalattribution nach Weiner?', opts:['Intensität, Häufigkeit, Dauer','Lokalität (internal/external), Stabilität (stabil/variabel), Kontrollierbarkeit','Kognition, Emotion, Motivation','Anlage, Umwelt, Individuum'], correct:1, explain:'Weiner (1986) unterscheidet drei Dimensionen: Lokalität (internal vs. external), Stabilität (stabil vs. variabel) und Kontrollierbarkeit (kontrollierbar vs. unkontrollierbar).' },
+  { session:'5', q:'Was ist der Unterschied zwischen individueller und sozialer Bezugsnorm?', opts:['Individuelle Bezugsnorm vergleicht mit anderen, soziale mit sich selbst','Individuelle Bezugsnorm vergleicht mit eigener Vorleistung, soziale mit der Leistung anderer Kinder','Individuelle Bezugsnorm wird von Lehrpersonen gesetzt, soziale von Schüler:innen','Es gibt keinen relevanten Unterschied'], correct:1, explain:'Individuelle Bezugsnorm: Vergleich mit eigener Vorleistung (entwicklungsförderlich). Soziale Bezugsnorm: Vergleich mit anderen – kann gefährlich sein und Stress/Selbstwertzweifel auslösen.' },
+  { session:'5', q:'Was besagt das I/E-Modell (Marsh, 1986)?', opts:['Interne und externe Faktoren beeinflussen die Leistung gleich stark','Schulleistungen in verschiedenen Fächern erzeugen unterschiedliche Selbstkonzepte durch externen (Klassenvergleich) und internalen (Fächervergleich) Bezugsrahmen','Intelligenz und Emotion sind die zwei wichtigsten Lernfaktoren','Das Selbstkonzept kann nur von aussen verändert werden'], correct:1, explain:'I/E-Modell: Wer in Mathe schlechter ist als in Sprachen → Mathe-SK sinkt; Wer in Sprachen besser ist → Sprach-SK steigt. Erklärt warum Schulleistungen unterschiedliche Selbstkonzepte erzeugen.' },
+  { session:'5', q:'Was beschreibt «robuste Selbstüberschätzung» nach Helmke (1998)?', opts:['Erwachsene überschätzen ihre Fähigkeiten systematisch','Jüngere Kinder überschätzen sich, weil sie fast ausschliesslich auf Anstrengung fokussieren und Fähigkeit noch nicht als stabile Eigenschaft kennen','Kinder mit hohem Selbstkonzept überschätzen ihre Fähigkeiten','Lehrpersonen überschätzen das Potenzial ihrer Schüler:innen'], correct:1, explain:'Robuste Selbstüberschätzung (Helmke, 1998): Jüngere Kinder überschätzen sich, da sie fast ausschliesslich auf Anstrengung fokussieren und Fähigkeit noch nicht als stabile Eigenschaft begreifen.' },
+  { session:'5', q:'Welches ist KEINE der vier Quellen der Selbstwirksamkeit nach Bandura?', opts:['Eigene Erfolgserfahrungen','Stellvertretende Erfahrungen durch Beobachtung','Vererbte Begabung','Ermutigender Zuspruch durch Bezugspersonen'], correct:2, explain:'Bandura (1997) nennt vier Quellen: 1) Eigene Erfolgserfahrungen, 2) Stellvertretende Erfahrungen, 3) Ermutigender Zuspruch, 4) Deutung der eigenen körperlichen Erregung. Vererbung ist keine Quelle.' },
+];
+
+// ── FLASHCARDS ────────────────────────────────────────────────
+const FLASHCARDS = DEFS.concat([
+  { session:'1', term:'Was sind die 3 Dimensionen produktiver Lernprozesse?', def:'1) Emotionale Unterstützung (LP↔SuS), 2) Gutes Miteinander / Organisation (Klassenführung), 3) Individuelle Lernprozesse kommunikativ begleiten (Ko-Konstruktion, Scaffolding, Feedback).' },
+  { session:'1', term:'Was sind Merkmale spontaner Lehr-Lern-Beziehungen?', def:'Gefälle zwischen Personen (Wissen/Alter), Kennen sich, teilen positive Emotionen, teilen Aufmerksamkeit auf Gegenstände, haben Handlungsziele, Kooperation.' },
+  { session:'2', term:'Welche 5 Systeme unterscheidet Bronfenbrenner?', def:'Mikrosystem (direkte Interaktion: Familie, Schule), Mesosystem (Verbindungen zwischen Mikrosystemen), Exosystem (indirekter Einfluss: Elternarbeit), Makrosystem (Kultur, Nation), Chronosystem (Zeitdimension).' },
+  { session:'2', term:'Was sind die drei Phasen sozialer Entwicklung?', def:'1) Abwechseln/Tauschen (Geburt, Dyade), 2) Gemeinsam Aufmerksamkeit richten (ab 1. Lj., Triade), 3) An Normen/Werten orientieren (ab 2.–5. Lj.).' },
+  { session:'3', term:'Welche 4 Merkmale braucht sicherer Bindungsaufbau?', def:'1) Aufmerksamkeit (Kind wahrnehmen), 2) Feinfühligkeit (Bedürfnisse richtig interpretieren), 3) Reaktionsbereitschaft (prompt reagieren), 4) Adäquatheit (passend reagieren).' },
+  { session:'3', term:'Wie lautet die Zusammenhangskette Bindung → Autonomie?', def:'Bindung → Sicherheit → Unternehmungslust → Erfolg → Selbstsicherheit → Selbstständigkeit/Autonomie.' },
+  { session:'4', term:'Welche drei Exekutiven Funktionen gibt es?', def:'1) Hemmung (Inhibition): Impulse unterdrücken. 2) Arbeitsgedächtnis: relevante Infos gleichzeitig halten. 3) Kognitive Flexibilität: Verhalten anpassen, Strategien wechseln.' },
+  { session:'4', term:'Welche Rollen gibt es im Mobbinggeschehen?', def:'Verteidiger:innen (helfen dem Opfer), Assistent:innen (unterstützen Täter aktiv), Verstärker:innen (lachen, klatschen), Aussenstehende (ignorieren).' },
+  { session:'4', term:'Welche Strategien zur emotionalen Selbstregulation gibt es?', def:'Vermeiden, Aus der Situation rausgehen, Problem anpacken, Auf den Körper einwirken (Atemübungen), Ablenkung, Kognitives Umstrukturieren, Sich belohnen.' },
+  { session:'5', term:'Was sind die drei soziometrischen Kategorien + 2 weitere?', def:'Beliebt (viele + Nennungen), Kontrovers (viele + und – Nennungen), Abgelehnt (viele – Nennungen), Ignoriert (kaum Nennungen).' },
+  { session:'5', term:'Wie entwickelt sich das Verständnis von Anstrengung & Fähigkeit?', def:'~5 J.: Anstrengung = einziger Erfolgsgrund. 7–9 J.: Langsam zwei verschiedene Faktoren erkannt. Ab 10 J.: Reifes multiplikatives Konzept: Anstrengung × Fähigkeit = Leistung.' },
+]);
+
+// ── MATCHING PAIRS ────────────────────────────────────────────
+const MATCH_PAIRS = [
+  {t:'Plastizität', d:'«Use it or lose it!» – Entwicklung ein Leben lang'},
+  {t:'Triadische Interaktion', d:'Zwei Personen, gemeinsamer Aufmerksamkeitsfokus'},
+  {t:'IST-SOLL-Wert-Vergleich', d:'Aktuellen Zustand mit Bedürfnis vergleichen'},
+  {t:'ToM', d:'Mentale Zustände anderer nachvollziehen (ab 3–5 J.)'},
+  {t:'Selbstwirksamkeit', d:'«Ich kann das.» – Zukunftsorientiert (Bandura)'},
+  {t:'BFLPE', d:'Kleiner Fisch im grossen Teich – Selbstkonzept sinkt'},
+  {t:'Mobbing', d:'Verletzungsabsicht + Wiederholung + Machtungleichgewicht'},
+  {t:'Pfadabhängigkeit', d:'System erinnert frühere Zustände'},
+  {t:'Internales Arbeitsmodell', d:'Bindungsrepräsentationen über sich & andere'},
+  {t:'Kausalattribution', d:'Ursachen für Erfolg/Misserfolg suchen (Weiner)'},
+  {t:'Hemmung (Inhibition)', d:'Impulse unterdrücken können'},
+  {t:'Gemeinsame Intentionalität', d:'«Wir»-Perspektive, geteilte Absichten'},
+  {t:'Geltungshierarchie', d:'Einfluss durch Bewunderung («bewundert sein»)'},
+  {t:'Grundemotionen', d:'Kulturübergreifend: Freude, Angst, Wut, Ekel, Trauer'},
+  {t:'Sichere Basis', d:'Bezugsperson als Ausgangspunkt für Exploration'},
+  {t:'Common Ground', d:'Geteiltes Wissen für erfolgreiche Verständigung'},
+];
+
+// ── GAP TEXTS ─────────────────────────────────────────────────
+const GAP_TEXTS = [
+  {
+    title: 'Sitzung 1 – Lehr-Lern-Beziehung & Entwicklung',
+    template: `Das {1} beschreibt das triadische Kommunikationssystem in der Schule: die Lehrperson tritt mit Schülerinnen und Schülern in Beziehung, um sich über den Lerngegenstand auszutauschen. Die Seite SuS ↔ Lernstoff kann die Lehrperson {2} beeinflussen, weil diese Prozesse in der Psyche der Schülerinnen und Schüler stattfinden.
+
+Entwicklung ist {3}: Sie wird durch mehrere Ursachen gleichzeitig bestimmt. Der Begriff {4} bedeutet, dass sich verschiedene Entwicklungsdimensionen unabhängig voneinander entwickeln können. {5} hingegen besagt, dass Entwicklung lebenslang stattfindet und häufig genutzte Strukturen ausgebaut werden.`,
+    answers: ['Pädagogische Dreieck', 'nicht direkt', 'multikausal', 'Multidimensional', 'Plastizität']
+  },
+  {
+    title: 'Sitzung 2 – Systemtheorie & Soziale Entwicklung',
+    template: `Die {1} beschreibt, dass ein System sensibel für seine Geschichte ist und frühere Zustände die Wahrscheinlichkeit zukünftiger Zustände beeinflussen. Waddington verwendete dafür die {2}-Metapher.
+
+Die {3} bezeichnet die Fähigkeit, gemeinsam mit einer anderen Person die Aufmerksamkeit auf ein Objekt zu richten. Dies bildet die Grundlage für die Entwicklung vom {4} (direkte Interaktion zu zweit) zur {5} (plus gemeinsamer Fokus auf Umwelt).
+
+Die Theory of Mind entwickeln Kinder typischerweise im Alter von {6} Jahren.`,
+    answers: ['Pfadabhängigkeit', 'Landschafts', 'Gemeinsame Aufmerksamkeit (Joint Attention)', 'Dyade', 'Triade', '3–5']
+  },
+  {
+    title: 'Sitzung 3 – Motivation & Bindung',
+    template: `Im Grundmodell der Motivation nach Bischof-Köhler entsteht aktuelle Motivation, wenn ein {1} Motiv auf eine passende Situation trifft. {2} Motive sind unbewusst und können nicht direkt erfragt werden, während {3} Motive bewusst sind und durch Fragebogen gemessen werden können.
+
+Die drei Motivsysteme sind: {4}, {5} und {6}.
+
+Sichere Bindung entsteht durch feinfühliges Verhalten der Bezugsperson, das vier Merkmale umfasst: Aufmerksamkeit, Feinfühligkeit, {7} und Adäquatheit.`,
+    answers: ['latentes', 'Implizite', 'explizite', 'Sicherheit', 'Erregung', 'Autonomie', 'Reaktionsbereitschaft']
+  },
+  {
+    title: 'Sitzung 4 – Emotionen & Selbstregulation',
+    template: `Mobbing nach Olweus (2006) zeichnet sich durch drei Merkmale aus: {1}, Wiederholung und {2}.
+
+Die konstruktivistische Theorie (Barrett) sagt, dass Emotionen aus dem Zusammenspiel von körperlicher Reaktion, {3} und gespeichertem Erfahrungswissen entstehen. Die körperliche Aktivierung heisst {4}, die positive oder negative Qualität einer Emotion heisst {5}.
+
+Das Yerkes-Dodson-Gesetz beschreibt einen {6}-förmigen Zusammenhang zwischen physiologischer Aktivierung und exekutiver Kontrolle.
+
+Die drei Exekutiven Funktionen sind: Hemmung, {7} und kognitive Flexibilität.`,
+    answers: ['Verletzungsabsicht', 'Machtungleichgewicht', 'Interpretation', 'Erregung', 'Valenz', 'U', 'Arbeitsgedächtnis']
+  },
+  {
+    title: 'Sitzung 5 – Selbstkonzept & Leistung',
+    template: `Das Selbstkonzept ist rückblickend-beschreibend («So bin ich»), während {1} zukunftsorientiert und handlungsbezogen ist («Ich kann das»).
+
+Der {2} (BFLPE) besagt, dass Kinder bei gleicher objektiver Leistung in leistungsschwächeren Klassen ein höheres Selbstkonzept entwickeln als in leistungsstarken Klassen.
+
+Nach Weiner hat Kausalattribution drei Dimensionen: {3} (internal/external), Stabilität und {4}.
+
+Ein günstiger Attributionsstil führt Erfolge auf {5} Faktoren zurück und Misserfolge auf {6} Faktoren.
+
+Das Risikowahlmodell von Atkinson besagt: {7} × {8} = Leistungsmotivation.`,
+    answers: ['Selbstwirksamkeit', 'Big-Fish-Little-Pond-Effekt', 'Lokalität', 'Kontrollierbarkeit', 'interne, stabile', 'variable oder externe', 'Erwartung', 'Wert']
+  }
+];
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let currentDefSession = 'all';
+let fcCards = [...FLASHCARDS];
+let fcIndex = 0;
+let fcSession = 'all';
+let quizFilter = 'all';
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let matchSelected = null;
+let matchPairs = [];
+let matchMatched = 0;
+let matchTotal = 0;
+let matchCorrect = 0;
+let currentGapIndex = 0;
+
+// ══════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {home:0, definitionen:1, karteikarten:2, singlechoice:3, matching:4, lueckentext:5};
+  if (map[id] !== undefined) tabs[map[id]].classList.add('active');
+
+  if (id === 'definitionen') renderDefs();
+  if (id === 'karteikarten') { initFC(); renderFC(); }
+  if (id === 'matching') newMatchRound();
+  if (id === 'lueckentext') loadGapText(0, document.querySelector('#ltFilters .filter-btn'));
+}
+
+// ══════════════════════════════════════════════════════════════
+// DEFINITIONS
+// ══════════════════════════════════════════════════════════════
+function renderDefs() {
+  const container = document.getElementById('defContainer');
+  const search = document.getElementById('defSearch').value.toLowerCase();
+  container.innerHTML = DEFS.filter(d => {
+    const sessionMatch = currentDefSession === 'all' || d.session === currentDefSession;
+    const searchMatch = !search || d.term.toLowerCase().includes(search) || d.def.toLowerCase().includes(search);
+    return sessionMatch && searchMatch;
+  }).map(d => `
+    <div class="def-card">
+      <div class="def-term">${d.term}</div>
+      <div class="def-text">${d.def}</div>
+      <div class="def-session"><span class="badge badge-s${d.session}">Sitzung ${d.session}</span></div>
+    </div>
+  `).join('');
+}
+
+function filterDefs() { renderDefs(); }
+
+function filterDefSession(s, btn) {
+  currentDefSession = s;
+  document.querySelectorAll('#defFilters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDefs();
+}
+
+// ══════════════════════════════════════════════════════════════
+// FLASHCARDS
+// ══════════════════════════════════════════════════════════════
+function initFC() {
+  fcCards = FLASHCARDS.filter(c => fcSession === 'all' || c.session === fcSession);
+  fcIndex = 0;
+}
+
+function renderFC() {
+  if (!fcCards.length) return;
+  const card = fcCards[fcIndex];
+  document.getElementById('fcFrontText').textContent = card.term;
+  document.getElementById('fcBackText').textContent = card.def;
+  document.getElementById('fcSessionBadge').textContent = 'S' + card.session;
+  document.getElementById('fcCounter').textContent = (fcIndex + 1) + ' / ' + fcCards.length;
+  document.getElementById('fcPrev').disabled = fcIndex === 0;
+  document.getElementById('fcNext').disabled = fcIndex === fcCards.length - 1;
+  document.getElementById('flashcardWrap').classList.remove('flipped');
+}
+
+function flipCard() {
+  document.getElementById('flashcardWrap').classList.toggle('flipped');
+}
+
+function navigateFC(dir) {
+  fcIndex = Math.max(0, Math.min(fcCards.length - 1, fcIndex + dir));
+  renderFC();
+}
+
+function shuffleFC() {
+  for (let i = fcCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [fcCards[i], fcCards[j]] = [fcCards[j], fcCards[i]];
+  }
+  fcIndex = 0;
+  renderFC();
+}
+
+function filterFC(s, btn) {
+  fcSession = s;
+  document.querySelectorAll('.fc-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  initFC();
+  renderFC();
+}
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════════════════════
+function setQuizFilter(s, btn) {
+  quizFilter = s;
+  document.querySelectorAll('#singlechoice .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function startQuiz() {
+  let pool = QUESTIONS.filter(q => quizFilter === 'all' || q.session === quizFilter);
+  // shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  quizQuestions = pool;
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById('quizSetup').style.display = 'none';
+  document.getElementById('quizActive').style.display = 'block';
+  document.getElementById('quizResult').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (quizIndex >= quizQuestions.length) { showResult(); return; }
+  const q = quizQuestions[quizIndex];
+  const fill = ((quizIndex) / quizQuestions.length * 100).toFixed(0);
+  document.getElementById('qProgressFill').style.width = fill + '%';
+  document.getElementById('qScoreBadge').textContent = quizScore + ' / ' + quizIndex;
+  quizAnswered = false;
+  document.getElementById('qNextBtn').disabled = true;
+
+  // shuffle answer options
+  const idxArr = q.opts.map((_, i) => i);
+  for (let i = idxArr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idxArr[i], idxArr[j]] = [idxArr[j], idxArr[i]];
+  }
+
+  document.getElementById('questionContainer').innerHTML = `
+    <div class="question-card">
+      <div class="question-num">Frage ${quizIndex + 1} von ${quizQuestions.length} · <span class="badge badge-s${q.session}">Sitzung ${q.session}</span></div>
+      <div class="question-text">${q.q}</div>
+      <div class="answer-options">
+        ${idxArr.map(i => `
+          <button class="answer-option" onclick="selectAnswer(this, ${i}, ${q.correct})">${q.opts[i]}</button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+  `;
+}
+
+function selectAnswer(btn, chosen, correct) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  document.querySelectorAll('.answer-option').forEach(b => b.classList.add('disabled'));
+  const fb = document.getElementById('feedbackBox');
+  const q = quizQuestions[quizIndex];
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    quizScore++;
+    fb.className = 'feedback-box correct';
+    fb.textContent = '✓ Richtig! ' + q.explain;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.answer-option')[0].parentElement.querySelectorAll('.answer-option').forEach(b => {
+      if (parseInt(b.getAttribute('onclick').match(/\d+/g)[0]) === correct) b.classList.add('correct');
+    });
+    fb.className = 'feedback-box wrong';
+    fb.textContent = '✗ Falsch. ' + q.explain;
+  }
+  fb.style.display = 'block';
+  document.getElementById('qNextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizQuestions.length) { showResult(); return; }
+  renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quizActive').style.display = 'none';
+  const res = document.getElementById('quizResult');
+  res.style.display = 'block';
+  const pct = Math.round(quizScore / quizQuestions.length * 100);
+  document.getElementById('resultScore').textContent = quizScore + ' / ' + quizQuestions.length + ' (' + pct + '%)';
+  let msg = pct >= 80 ? '🎉 Ausgezeichnet! Sehr gut vorbereitet.' : pct >= 60 ? '👍 Gut! Noch ein bisschen üben.' : '📚 Weiter üben – du schaffst das!';
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  document.getElementById('quizResult').style.display = 'none';
+  startQuiz();
+}
+
+function endQuiz() {
+  document.getElementById('quizActive').style.display = 'none';
+  document.getElementById('quizResult').style.display = 'none';
+  document.getElementById('quizSetup').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════════════
+// MATCHING
+// ══════════════════════════════════════════════════════════════
+function newMatchRound() {
+  matchSelected = null;
+  matchMatched = 0;
+  matchCorrect = 0;
+
+  // pick 6 random pairs
+  const shuffled = [...MATCH_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
+  matchPairs = shuffled;
+  matchTotal = shuffled.length;
+
+  const terms = shuffled.map((p, i) => ({text: p.t, type: 'term', idx: i}));
+  const defs = shuffled.map((p, i) => ({text: p.d, type: 'def', idx: i}));
+
+  // interleave and shuffle
+  const all = [...terms, ...defs].sort(() => Math.random() - 0.5);
+
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = all.map((item, gi) => `
+    <div class="match-card" data-type="${item.type}" data-idx="${item.idx}" data-gi="${gi}" onclick="selectMatchCard(this)">
+      ${item.text}
+    </div>
+  `).join('');
+
+  document.getElementById('matchStatus').textContent = '0 / ' + matchTotal + ' gefunden';
+  document.getElementById('matchScore').textContent = '';
+}
+
+function selectMatchCard(el) {
+  if (el.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    document.querySelectorAll('.match-card.selected').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    matchSelected = el;
+    return;
+  }
+
+  if (matchSelected === el) {
+    el.classList.remove('selected');
+    matchSelected = null;
+    return;
+  }
+
+  const aType = matchSelected.dataset.type;
+  const bType = el.dataset.type;
+  const aIdx = parseInt(matchSelected.dataset.idx);
+  const bIdx = parseInt(el.dataset.idx);
+
+  if (aType !== bType && aIdx === bIdx) {
+    // Correct match
+    matchSelected.classList.remove('selected');
+    matchSelected.classList.add('matched');
+    el.classList.add('matched');
+    matchMatched++;
+    matchCorrect++;
+    document.getElementById('matchStatus').textContent = matchMatched + ' / ' + matchTotal + ' gefunden';
+    if (matchMatched === matchTotal) {
+      document.getElementById('matchScore').textContent = '✓ Alle gefunden! ' + matchCorrect + '/' + matchTotal + ' korrekt.';
+    }
+  } else {
+    // Wrong
+    matchSelected.classList.add('wrong-flash');
+    el.classList.add('wrong-flash');
+    setTimeout(() => {
+      matchSelected && matchSelected.classList.remove('wrong-flash', 'selected');
+      el.classList.remove('wrong-flash', 'selected');
+    }, 700);
+  }
+
+  matchSelected = null;
+}
+
+// ══════════════════════════════════════════════════════════════
+// GAP TEXT
+// ══════════════════════════════════════════════════════════════
+function loadGapText(idx, btn) {
+  currentGapIndex = idx;
+  if (btn) {
+    document.querySelectorAll('#ltFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const gt = GAP_TEXTS[idx];
+  let html = `<div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;color:var(--accent2)">${gt.title}</div>`;
+  let text = gt.template;
+  gt.answers.forEach((ans, i) => {
+    text = text.replace(`{${i+1}}`, `<input class="gap-input" data-answer="${ans.toLowerCase()}" placeholder="${'_'.repeat(Math.max(8, ans.length))}" size="${Math.max(10, ans.length + 2)}">`);
+  });
+  html += text.replace(/\n/g, '<br>');
+  document.getElementById('gapTextContainer').innerHTML = html;
+  document.getElementById('gapResult').textContent = '';
+}
+
+function checkGapText() {
+  const inputs = document.querySelectorAll('.gap-input');
+  let correct = 0;
+  inputs.forEach(inp => {
+    const userVal = inp.value.trim().toLowerCase();
+    const ansVal = inp.dataset.answer.toLowerCase();
+    inp.classList.remove('correct-fill', 'wrong-fill');
+    if (userVal === ansVal || ansVal.includes(userVal) && userVal.length > 3) {
+      inp.classList.add('correct-fill');
+      correct++;
+    } else {
+      inp.classList.add('wrong-fill');
+    }
+  });
+  document.getElementById('gapResult').textContent = correct + ' von ' + inputs.length + ' Lücken korrekt. ' +
+    (correct === inputs.length ? '🎉 Perfekt!' : 'Versuche die roten Lücken nochmals.');
+}
+
+function resetGapText() {
+  document.querySelectorAll('.gap-input').forEach(inp => {
+    inp.value = '';
+    inp.classList.remove('correct-fill', 'wrong-fill');
+  });
+  document.getElementById('gapResult').textContent = '';
+}
+
+function showGapSolution() {
+  const gt = GAP_TEXTS[currentGapIndex];
+  const inputs = document.querySelectorAll('.gap-input');
+  inputs.forEach((inp, i) => {
+    inp.value = gt.answers[i];
+    inp.classList.remove('wrong-fill');
+    inp.classList.add('correct-fill');
+  });
+  document.getElementById('gapResult').textContent = 'Lösungen wurden angezeigt.';
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+renderDefs();
+initFC();
+renderFC();
+</script>
+</body>
+</html>
